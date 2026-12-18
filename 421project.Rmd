@@ -1,0 +1,795 @@
+---
+title: 'Topic 1: The Distribution of Birthdays and the Birthday Paradox'
+author: "Morsal Nory and Arun Sharma"
+date: "2026-12-18"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  comment = NA
+)
+```
+
+# Abstract
+This project investigates the birthday paradox and examines the probability of two or more individuals sharing a birthday. The project explores theoretical probabilities, simulations, and an analysis of real Malaysian birthday data. The first section, covering Questions 1 to 3, focuses on the theoretical calculations and simulations of the birthday paradox using mathematical methods and Monte Carlo simulations. The purpose is to compare the theoretical results with the simulated results and examine how closely they align.
+
+[-----]
+
+The second section, covering Questions 4 to 6, focuses on Malaysian birth data from 1920 to 2022. The dataset contains complete yearly records, which are used to examine birth frequencies across different weekdays, months, and calendar dates. The analysis uses tables, graphs, and chi-square goodness-of-fit tests to evaluate the assumption of a uniform birthday distribution. The results indicate that birthdays are not uniformly distributed throughout the calendar year. Furthermore, the comparison of uniform and non-uniform distributions examines how these differences affect the probability of shared birthdays. 
+
+# Introduction
+
+The birthday paradox, which focuses on the probability of random birthday matches among \(N\) people, examines the likelihood that at least two individuals share a birthday within a group. Since there are 365 days in a non-leap year, there are 365 possible birthdays. Despite this, the probability of a shared birthday increases even with relatively small group sizes. As the group size increases, the number of possible birthday pairs also increases, creating more opportunities for a match.
+
+To investigate the birthday paradox, theoretical calculations and Monte Carlo simulations are used. These two methods allow for a comparison between theoretical probabilities and simulated estimates in order to examine how closely the results align. Further investigation is conducted using real-life data. The Malaysian birth dataset contains birth records from 1920 to 2022. This data allows us to investigate whether birthdays follow a uniform probability distribution and further compare shared birthday probabilities under uniform and non-uniform distributions.
+This allows us to examine whether differences in real-world birth frequencies have a meaningful effect on the probability of shared birthdays.
+
+# 3. Methods
+
+## 3.1 Theoretical Probability and Simulations (Questions 1–3)
+
+The project begins with mathematical probability calculations based on the birthday paradox to determine the probability of individuals sharing a birthday. Under the assumption of a uniform birthday distribution, each of the 365 calendar days is considered equally likely. The probability that all \(N\) guests have distinct birthdays is calculated using:
+
+\[
+P(\text{all distinct})=
+\frac{N!\binom{365}{N}}{365^N}
+\]
+
+The probability of at least two individuals sharing a birthday is then obtained using the complement:
+
+\[
+P(\text{shared birthday})=
+1-\frac{N!\binom{365}{N}}{365^N}
+\]
+
+Monte Carlo simulations are then conducted in R using the `sample()` function to generate random birthdays for different group sizes. The simulated probabilities are estimated by repeatedly generating birthday combinations and determining whether at least two individuals share a birthday. The theoretical and simulated probabilities are then compared to examine how closely the simulation results approximate the mathematical calculations.
+
+Additionally, the expected number of individuals who have at least one birthmate is calculated analytically and numerically using the same simulation approach.
+
+## 3.2 Data Sources and Preparation
+
+The data source used in this project is the Malaysian birth dataset, which contains daily birth records from 1920 to 2023. The dataset required preprocessing before further analysis could be conducted. Records from 2023 were removed because the year contained incomplete data, which could affect the results. The date variable was converted into a standard date format, and additional variables were extracted to identify the month, day, weekday, and year of each record. This preparation allowed the data to be organized and summarized for the subsequent analyses.
+
+## 3.3 Birthday Distribution Analysis (Questions 4–6)
+
+The analysis first examines birthday distributions by calculating average birth frequencies across weekdays and months. Two summary measures are used to investigate these patterns. The first calculates the average number of births for each weekday within each month:
+
+\[
+A_{jk}=
+\sum_{m=1}^{M}
+B_{mjk}
+\left(
+\frac{B_{jk}}{B_k}
+\right)
+\]
+
+where \(B_{mjk}\) represents the number of births on weekday \(j\) of month \(k\) in year \(m\), \(B_{jk}\) represents the total births for that weekday and month across all years, and \(B_k\) represents the total births in month \(k\) across all years.
+
+The second measure examines the average daily birth frequency for each month by accounting for the number of days in each month and the proportion of total births occurring within that month. These measures are summarized using tables and graphical representations to identify differences in birth frequencies.
+
+To further evaluate the assumption of a uniform birthday distribution, a chi-square goodness-of-fit test is conducted. The observed daily birth counts are compared against the expected uniform probability of \(1/365\) for each calendar day.
+
+The next section examines weekly birth patterns using a 7-day moving average. The moving average is calculated by taking the average of seven consecutive daily birth proportions. The calculation is then shifted forward by one day, removing the first day from the previous group and including the next calendar day. This process continues throughout the year to smooth daily fluctuations and examine changes in birth frequency.
+
+\[
+\bar{p}_t=
+\frac{1}{7}
+\sum_{r=0}^{6}p_{t+r}
+\]
+
+where \(p_t\) represents the observed birth proportion on calendar day \(t\). The smoothed frequencies are presented graphically. Additionally, daily birth counts are grouped into 52 consecutive weekly intervals, consisting of 51 groups of seven days and one final group of eight days. A chi-square goodness-of-fit test is then conducted to compare the observed weekly birth totals with the expected weekly probabilities:
+
+\[
+P_\ell=
+\begin{cases}
+\frac{7}{365}, & \ell=1,\ldots,51\\[4pt]
+\frac{8}{365}, & \ell=52
+\end{cases}
+\]
+
+Finally, the analysis compares shared-birthday probabilities under uniform and non-uniform birthday distributions. To make the non-uniform probability calculations more manageable, the 365 calendar days are grouped into seven categories based on their monthly birth frequencies:
+
+1. December, January, and February (90 days).
+2. March (31 days).
+3. April (30 days).
+4. May (31 days).
+5. June, July, August, and September (122 days).
+6. October (31 days).
+7. November (30 days).
+
+Using these seven groupings, the probability of all \(N\) guests having distinct birthdays is calculated as:
+
+\[
+P(\text{all distinct})=
+N!\sum_{\mathbf n\in B}
+\prod_{s=1}^{7}
+\binom{\delta_s}{n_s}\pi_s^{n_s}
+\]
+
+where \(\delta_s\) represents the number of calendar days in group \(s\), \(\pi_s\) represents the probability of a birthday falling within that group, and \(n_s\) represents the number of guests assigned to that group. The set \(B\) contains all non-negative integer combinations satisfying:
+
+\[
+\sum_{s=1}^{7}n_s=N
+\]
+
+The probability of at least one shared birthday is then calculated using the complement of the probability that all birthdays are distinct. These probabilities are calculated for groups of 5, 6, and 7 individuals and compared with the corresponding probabilities under the uniform birthday distribution.
+
+
+# 5. Malaysian Birth Data
+## 5.1 - Q4
+
+```{r, echo=FALSE}
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(tidyr)
+library(knitr)
+
+
+df <- read.csv("C:/Users/morsal.n/OneDrive/Documents/421Projectf/births.csv")
+
+```
+
+```{r, echo=FALSE}
+df$date <- as.Date(df$date)
+
+df$weekday <- wday(df$date, week_start = 1)
+df$month <- month(df$date)
+df$day <- day(df$date)
+df$year <- year(df$date)
+
+df <- df %>%
+  filter(year < 2023)
+
+```
+
+```{r, echo=FALSE}
+yearly_weekday_totals <- df %>%
+  group_by(year, month, weekday) %>%
+  summarise(yearly_births = sum(births), .groups = "drop")
+
+daily_totals <- df %>%
+  group_by(month, weekday) %>%
+  summarise(daily_total = sum(births), .groups = "drop")
+
+monthly_totals_all <- df %>%
+  group_by(month) %>%
+  summarise(monthly_total = sum(births), .groups = "drop")
+
+formula_df <- yearly_weekday_totals %>%
+  left_join(daily_totals, by = c("month", "weekday")) %>%
+  left_join(monthly_totals_all, by = "month")
+
+formula_df$contribution <-
+  formula_df$yearly_births *
+  (formula_df$daily_total / formula_df$monthly_total)
+
+average_births <- formula_df %>%
+  group_by(month, weekday) %>%
+  summarise(
+    average_births = sum(contribution),
+    .groups = "drop"
+  )
+
+```
+```{r, echo=FALSE}
+
+
+average_births_table <- average_births %>%
+  mutate(
+    month = month.abb[month],
+    weekday = factor(
+      weekday,
+      levels = 1:7,
+      labels = c("Mon", "Tue", "Wed", "Thu",
+                 "Fri", "Sat", "Sun")
+    )
+  ) %>%
+  pivot_wider(
+    names_from = weekday,
+    values_from = average_births
+  ) %>%
+  mutate(across(where(is.numeric), round, 0))
+
+kable(
+  average_births_table,
+  caption = "Average Number of Births by Month and Day of the Week",
+  digits = 0,
+  align = "c"
+)
+```
+
+
+```{r, echo=FALSE, fig.cap="Average Number of Births by Weekday and Month", fig.align="center", out.width="90%"}
+month_names <- c(
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+)
+
+plot1 <- average_births %>%
+  mutate(
+    month = factor(month, levels = 1:12, labels = month_names),
+    weekday = factor(
+      weekday,
+      levels = 1:7,
+      labels = c("Monday", "Tuesday", "Wednesday",
+                 "Thursday", "Friday", "Saturday", "Sunday")
+    )
+  )
+
+ggplot(plot1, aes(x = month, y = average_births,
+                  fill = weekday)) +
+  geom_col(
+  position = "dodge",
+  width = 0.8,
+  color = "black",
+  linewidth = 0.2
+) +
+  labs(
+    title = "Average Number of Births by Weekday and Month",
+    x = "Month",
+    y = "Average Number of Births",
+    fill = "Weekday"
+  ) +
+  theme_minimal()
+```
+
+The first part of this section focuses on the average number of births for each day of the week across the different months. Based on the table and bar plot, a clear pattern can be observed in the average number of births across weekdays. Saturdays and Sundays consistently have the lowest averages, with Sunday having the lowest overall average. In comparison, the other five weekdays generally have higher average birth numbers. However, there is no consistent pattern indicating that one particular weekday has the highest average, as this varies across the months.
+
+
+```{r, echo=FALSE}
+monthly_totals_all <- df %>%
+  group_by(month) %>%
+  summarise(
+    monthly_total = sum(births),
+    .groups = "drop"
+  )
+
+total_birth <- sum(df$births)
+
+days_of_month <- data.frame(
+  month = 1:12,
+  days_in_month = c(31, 28, 31, 30, 31, 30,
+                    31, 31, 30, 31, 30, 31)
+)
+
+average_monthly_frequency <- monthly_totals_all %>%
+  left_join(days_of_month, by = "month") %>%
+  mutate(
+    average_frequency = monthly_total /
+      (days_in_month * total_birth)
+  )
+
+monthly_frequency_table <- average_monthly_frequency %>%
+  mutate(
+    month = month.abb[month],
+    average_frequency = round(average_frequency, 6)
+  ) %>%
+  select(
+    Month = month,
+    `Average Daily Birth Frequency` = average_frequency
+  )
+
+knitr::kable(
+  monthly_frequency_table,
+  caption = "Average Daily Birth Frequency by Month",
+  align = "c"
+)
+
+```
+
+
+
+```{r, echo=FALSE, fig.cap="Average Daily Birth Frequency by Month", fig.align="center", out.width="90%"}
+months <- c(
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+)
+
+ggplot(average_monthly_frequency,
+       aes(x = factor(month, levels = 1:12,
+                      labels = months),
+           y = average_frequency,
+           fill = average_frequency)) +
+  geom_col(
+    color = "black",
+    linewidth = 0.2,
+    width = 0.8
+  ) +
+  scale_fill_gradient(
+    low = "#D8B4E2",
+    high = "#8E44AD",
+    name = "Daily Frequency"
+  ) +
+  labs(
+    title = "Average Daily Birth Frequency by Month",
+    x = "Month",
+    y = "Average Daily Birth Frequency"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    legend.position = "right"
+  )
+```
+
+\newpage
+```{r, echo=FALSE, fig.cap="Daily Birth Frequency by Month and Day", fig.align="center", out.width="85%"}
+
+daily_birth_frequency <- df %>%
+  filter(!(month == 2 & day == 29)) %>%
+  group_by(month, day) %>%
+  summarise(
+    total_births = sum(births),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    daily_frequency = total_births / sum(total_births)
+  )
+
+
+months <- c(
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+)
+
+ggplot(daily_birth_frequency,
+       aes(x = factor(month, levels = 1:12, labels = months),
+           y = day,
+           fill = daily_frequency)) +
+  geom_tile(color = "white", linewidth = 0.3) +
+  scale_y_reverse(breaks = c(1, 5, 10, 15, 20, 25, 31)) +
+  scale_fill_viridis_c(option = "magma", name = "Daily\nFrequency") +
+  labs(
+    title = "Average Daily Birth Frequency Heatmap",
+    x = "Month",
+    y = "Day of Month"
+  ) +
+  theme_minimal() +
+  theme(panel.grid = element_blank())
+
+```
+
+
+The next part examines the average daily birth frequency across the twelve months. The results show some variation throughout the year, with October having the highest average daily frequency and February having the lowest. When comparing this plot with the previous one, similar patterns can be observed across the months. The heatmap provides an additional visual representation of these results, making differences in daily birth frequencies easier to identify through the variation in colour intensity. Overall, both plots indicate that birth frequencies vary throughout the calendar year.
+
+
+
+```{r, echo=FALSE}
+df_no_leap <- df %>%
+  filter(!(month == 2 & day == 29))
+
+daily_births <- df_no_leap %>%
+  group_by(month, day) %>%
+  summarise(
+    total_births = sum(births),
+    .groups = "drop"
+  ) %>%
+  arrange(month, day)
+
+x_day <- daily_births$total_births
+
+expected_probabilities <- rep(1/365, 365)
+
+result <- chisq.test(
+  x = x_day,
+  p = expected_probabilities
+)
+
+cat("Chi-square statistic:", result$statistic, "\n")
+cat("P-value:", result$p.value, "\n")
+cat("Degrees of freedom:", result$parameter, "\n")
+```
+
+
+The null hypothesis ($H_0$) assumes that birthdays follow a uniform distribution, where each of the 365 calendar days has an equal probability of 1/365. The alternative hypothesis ($H_1$) states that birthdays do not follow a uniform distribution.
+
+The chi-square goodness-of-fit test produced a test statistic of 181600.3 with 364 degrees of freedom and a p-value of less than 0.001. Since the p-value is smaller than the 0.05 significance level, the null hypothesis is rejected. This provides sufficient statistical evidence that birthdays in the Malaysian birth dataset are not uniformly distributed across the 365 days of the year.
+
+
+
+
+```{r, echo=FALSE, fig.cap="Observed vs. Expected Birthday Distribution", fig.align="center", out.width="90%"}
+observed_prob <- x_day / sum(x_day)
+
+expected_prob <- rep(1/365, 365)
+
+birthday_plot <- data.frame(
+  day_of_year = 1:365,
+  observed_prob = observed_prob,
+  expected_prob = expected_prob
+)
+
+ggplot(birthday_plot, aes(x = day_of_year)) +
+  geom_line(
+    aes(y = observed_prob, color = "Observed probability"),
+    linewidth = 0.6
+  ) +
+  geom_hline(
+    aes(yintercept = 1/365,
+        color = "Expected uniform probability (1/365)"),
+    linetype = "dashed"
+  ) +
+  scale_x_continuous(
+    breaks = c(1, 32, 60, 91, 121, 152,
+               182, 213, 244, 274, 305, 335),
+    labels = c(
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    )
+  ) +
+  labs(
+    title = "Observed vs Expected Birthday Distribution",
+    x = "Calendar Day of the Year",
+    y = "Probability of Birth",
+    color = ""
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    legend.direction = "horizontal",
+    legend.text = element_text(size = 9),
+    plot.title = element_text(hjust = 0.5)
+  ) +
+  guides(color = guide_legend(nrow = 1))
+```
+The observed birthday probabilities do not appear to follow the expected uniform distribution of 1/365. Instead, the probabilities fluctuate throughout the calendar year, with certain dates having noticeably higher birth probabilities than others. This suggests that birthdays are not equally distributed across all 365 days of the year. To further investigate this difference, a chi-square goodness-of-fit test was performed to determine whether the observed birthday distribution significantly differs from the expected uniform distribution.
+
+## 5.2 - Q5
+
+```{r, echo=FALSE}
+df5 <- df
+
+df5$date <- as.Date(df5$date)
+
+df5$year <- as.integer(format(df5$date, "%Y"))
+df5$month <- as.integer(format(df5$date, "%m"))
+df5$day <- as.integer(format(df5$date, "%d"))
+
+df5 <- df5 %>%
+  filter(year <= 2022)
+
+df5 <- df5 %>%
+  filter(!(month == 2 & day == 29))
+
+daily_births_q5 <- df5 %>%
+  group_by(month, day) %>%
+  summarise(
+    births = sum(births),
+    .groups = "drop"
+  )
+
+daily_births_q5 <- daily_births_q5 %>%
+  arrange(month, day)
+
+daily_births_q5$proportion <-
+  daily_births_q5$births / sum(daily_births_q5$births)
+```
+
+```{r, echo=FALSE}
+proportions <- daily_births_q5$proportion
+
+smoothed_frequency <- sapply(
+  1:(length(proportions) - 6),
+  function(i) mean(proportions[i:(i + 6)])
+)
+
+smoothed_df <- data.frame(
+  starting_day = 1:length(smoothed_frequency),
+  smoothed_frequency = smoothed_frequency
+)
+```
+
+```{r, echo=FALSE, fig.cap="Smoothed Weekly Birth Frequencies Using a 7-Day Moving Average", fig.align="center", out.width="90%"}
+ggplot(smoothed_df, aes(
+  x = starting_day,
+  y = smoothed_frequency
+)) +
+  geom_line() +
+  geom_hline(
+    yintercept = 1/365,
+    linetype = "dashed",
+    color = "blue",
+    aes(linetype = "Uniform daily probability (1/365)")
+  ) +
+  labs(
+    title = "Smoothed Weekly Birth Frequencies",
+    x = "Calendar Day of the Year (7-Day Moving Average)",
+    y = "Smoothed Birth Frequency"
+  ) +
+  theme_minimal()
+```
+The smoothed weekly birth frequencies do not follow the uniform reference line. Instead, the frequencies fluctuate throughout the year, with periods of both increasing and decreasing birth frequencies. Applying the 7-day moving average reduces daily fluctuations and makes the overall changes in birth frequency easier to observe. These results suggest that birth frequencies vary across calendar days rather than following a uniform distribution.
+
+```{r, echo=FALSE}
+daily_counts <- daily_births_q5$births
+
+weekly_births <- c()
+
+for (i in 0:50) {
+  weekly_births <- c(
+    weekly_births,
+    sum(daily_counts[(i * 7 + 1):((i + 1) * 7)])
+  )
+}
+
+weekly_births <- c(
+  weekly_births,
+  sum(daily_counts[358:365])
+)
+
+weekly_df <- data.frame(
+  week = 1:52,
+  births = weekly_births
+)
+
+weekly_table <- data.frame(
+  Week = weekly_df$week[1:13],
+  `Total Births` = weekly_df$births[1:13],
+  Week2 = weekly_df$week[14:26],
+  `Total Births 2` = weekly_df$births[14:26],
+  Week3 = weekly_df$week[27:39],
+  `Total Births 3` = weekly_df$births[27:39],
+  Week4 = weekly_df$week[40:52],
+  `Total Births 4` = weekly_df$births[40:52]
+)
+
+knitr::kable(
+  weekly_table,
+  caption = "Total Number of Births by Week",
+  align = "c",
+  col.names = c(
+    "Week", "Births",
+    "Week", "Births",
+    "Week", "Births",
+    "Week", "Births"
+  )
+)
+```
+
+```{r, echo=FALSE, fig.cap=" Total Number of Births by Week of the Year", fig.align="center", out.width="90%"}
+ggplot(weekly_df, aes(x = week, y = births, fill = births)) +
+  geom_col(
+    color = "black",
+    linewidth = 0.15,
+    width = 0.85
+  ) +
+  scale_fill_gradient(
+    low = "#A6CEE3",
+    high = "#087E8B",
+    name = "Total Births"
+  ) +
+  labs(
+    title = "Total Births by Week of the Year",
+    x = "Week",
+    y = "Total Births"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    legend.position = "right"
+  )
+```
+
+The results presented in the table and bar plot show that total births vary across the 52 weekly groups. Although the birth totals remain relatively consistent throughout most of the year, some variation can be observed between groups. The final group has a noticeably higher total, which is expected because it contains eight days instead of seven. This difference should be considered when comparing the weekly birth totals.
+
+\newpage
+
+```{r, echo=FALSE}
+x_week <- weekly_df$births
+
+p_week <- c(
+  rep(7/365, 51),
+  8/365
+)
+
+expected_week <- sum(x_week) * p_week
+
+weekly_result <- chisq.test(
+  x = x_week,
+  p = p_week
+)
+
+cat("Chi-square statistic:", weekly_result$statistic, "\n")
+cat("P-value:", weekly_result$p.value, "\n")
+cat("Degrees of freedom:", weekly_result$parameter, "\n")
+```
+The null hypothesis ($H_0$) assumes that births are uniformly distributed across the 365 calendar days. The alternative hypothesis ($H_1$) states that births do not follow a uniform distribution.
+
+The chi-square goodness-of-fit test produced a test statistic of 47901.03 with 51 degrees of freedom and a p-value of less than 0.001. Since the p-value is smaller than the 0.05 significance level, the null hypothesis is rejected. This indicates that the observed weekly birth totals differ significantly from the expected distribution under the uniform birthday assumption. Therefore, grouping the daily birth totals into weekly intervals does not eliminate the differences from the expected uniform distribution.
+
+
+
+## 5.3 - Q6
+
+```{r, echo=FALSE}
+month_values <- average_monthly_frequency$average_frequency
+
+
+```
+
+```{r, echo=FALSE}
+
+group1 <- sum(month_values[c(12, 1, 2)])
+group2 <- month_values[3]
+group3 <- month_values[4]
+group4 <- month_values[5]
+group5 <- sum(month_values[c(6, 7, 8, 9)])
+group6 <- month_values[10]
+group7 <- month_values[11]
+```
+
+```{r, echo=FALSE}
+days <- c(90, 31, 30, 31, 122, 31, 30)
+
+group1_freq <- group1 / 3
+group2_freq <- group2
+group3_freq <- group3
+group4_freq <- group4
+group5_freq <- group5 / 4
+group6_freq <- group6
+group7_freq <- group7
+
+group_freq <- c(
+  group1_freq, group2_freq, group3_freq,
+  group4_freq, group5_freq, group6_freq,
+  group7_freq
+)
+
+total_freq <- sum(days * group_freq)
+
+prob_groups <- group_freq / total_freq
+
+```
+
+```{r, echo=FALSE}
+generate_combinations <- function(N) {
+
+  combinations <- expand.grid(
+    rep(list(0:N), 7)
+  )
+
+  combinations <- combinations[
+    rowSums(combinations) == N,
+  ]
+
+  return(as.matrix(combinations))
+}
+
+comb_5 <- generate_combinations(5)
+comb_6 <- generate_combinations(6)
+comb_7 <- generate_combinations(7)
+
+```
+
+```{r, echo=FALSE}
+nonuniform_probability <- function(N, combinations) {
+
+  total <- 0
+
+  for (i in 1:nrow(combinations)) {
+
+    term <- 1
+
+    for (s in 1:7) {
+
+      n <- combinations[i, s]
+
+      term <- term *
+        choose(days[s], n) *
+        (prob_groups[s]^n)
+    }
+
+    total <- total + term
+  }
+
+  return(factorial(N) * total)
+}
+
+nonuniform_5 <- nonuniform_probability(5, comb_5)
+nonuniform_6 <- nonuniform_probability(6, comb_6)
+nonuniform_7 <- nonuniform_probability(7, comb_7)
+
+```
+
+```{r, echo=FALSE}
+uniform_5 <- factorial(5) * choose(365, 5) / (365^5)
+
+uniform_6 <- factorial(6) * choose(365, 6) / (365^6)
+
+uniform_7 <- factorial(7) * choose(365, 7) / (365^7)
+
+
+```
+
+```{r, echo=FALSE}
+shared_nonuniform <- c(
+  1 - nonuniform_5,
+  1 - nonuniform_6,
+  1 - nonuniform_7
+)
+
+shared_uniform <- c(
+  1 - uniform_5,
+  1 - uniform_6,
+  1 - uniform_7
+)
+
+results <- data.frame(
+  guests = c(5, 6, 7),
+  nonuniform_all_distinct = c(
+    nonuniform_5, nonuniform_6, nonuniform_7
+  ),
+  uniform_all_distinct = c(
+    uniform_5, uniform_6, uniform_7
+  ),
+  nonuniform_shared = shared_nonuniform,
+  uniform_shared = shared_uniform
+)
+
+results_table <- results %>%
+  mutate(across(where(is.numeric), ~ round(.x, 5))) %>%
+  rename(
+    `Number of Guests` = guests,
+    `Non-Uniform: All Distinct` = nonuniform_all_distinct,
+    `Uniform: All Distinct` = uniform_all_distinct,
+    `Non-Uniform: Shared Birthday` = nonuniform_shared,
+    `Uniform: Shared Birthday` = uniform_shared
+  )
+
+knitr::kable(
+  results_table,
+  caption = "Birthday Probabilities Under Uniform and Non-Uniform Distributions",
+  align = "c"
+)
+```
+
+```{r, echo=FALSE, fig.cap="Probability of at Least One Shared Birthday Under Uniform and Non-Uniform Distributions", fig.align="center", out.width="85%"}
+results_long <- results %>%
+  select(guests, nonuniform_shared, uniform_shared) %>%
+  pivot_longer(
+    cols = c(nonuniform_shared, uniform_shared),
+    names_to = "distribution",
+    values_to = "probability"
+  )
+
+ggplot(results_long, aes(
+  x = factor(guests),
+  y = probability,
+  fill = distribution
+)) +
+  geom_col(position = "dodge") +
+  labs(
+    x = "Number of guests",
+    y = "Probability of at least one shared birthday",
+    title = "Uniform vs Non-uniform Birthday Distribution",
+    fill = ""
+  ) +
+  scale_fill_discrete(
+    labels = c("Non-uniform", "Uniform")
+  ) +
+  theme_minimal()
+```
+Figure 7 compares the probability of at least one shared birthday under uniform and non-uniform birthday distributions for groups of 5, 6, and 7 guests. As the number of guests increases, the probability of sharing a birthday also increases under both distributions. The non-uniform distribution consistently produces slightly higher probabilities than the uniform distribution. However, the differences between the two distributions are very small across all three group sizes. This suggests that assuming a uniform birthday distribution has very little impact on the probability of at least one shared birthday for smaller groups.
+
+## Overall Findings
+Overall, the analysis of the Malaysian birth dataset (Questions 4–6) shows that birthdays do not follow a uniform distribution throughout the calendar year. Differences were observed across weekdays, months, and individual calendar dates, with Saturdays and Sundays having significantly lower birth frequencies. The chi-square goodness-of-fit tests also provided statistical evidence that birthdays do not follow a uniform distribution. However, when comparing the shared-birthday probabilities under uniform and non-uniform distributions, the differences were very small for groups of 5, 6, and 7 individuals. This suggests that although actual birthday frequencies vary throughout the year, these variations have a limited impact on the probability of shared birthdays for the group sizes examined.
+
+
+
+# Acknowledgments
+## Author contributions
+### Morsal Nory: 
+Led the preparation of the introduction, abstract, and methods sections, with some remaining contributions to be completed collaboratively. Completed the analysis and interpretation for Questions 4–6 and handled the report formatting. Reviewed report for final submission
+
+### Arun Sharma: 
+Contributed to the abstract and methods sections, completed the analysis and interpretation for Questions 1–3, and prepared the overall project conclusion. Reviewed report for final submission
+
+## AI Acknowledgement: 
+AI tools were used to assist with converting parts of the analysis from Python/Jupyter Notebook to R, troubleshooting and formatting plots, and converting mathematical expressions into LaTeX for the report. AI assistance was also used for clarification and minor writing and formatting improvements. The authors reviewed and verified the work and are responsible for the final content and results.
